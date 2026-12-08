@@ -7,6 +7,7 @@ import { prisma } from './config/prisma';
 import { redis } from './config/redis';
 import { adminRoutes } from './routes/admin.routes';
 import { gatewayRoutes } from './routes/gateway.routes';
+import { usageRoutes } from './routes/usage.routes';
 
 export async function buildApp(): Promise<FastifyInstance> {
   const isDev = process.env.NODE_ENV !== 'production';
@@ -79,6 +80,7 @@ export async function buildApp(): Promise<FastifyInstance> {
 
   await app.register(adminRoutes);
   await app.register(gatewayRoutes);
+  await app.register(usageRoutes);
 
   return app;
 }
