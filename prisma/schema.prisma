@@ -1,0 +1,54 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model ApiPlan {
+  id            String      @id @default(cuid())
+  code          String      @unique // "FREE", "PRO", "ENTERPRISE"
+  name          String
+  requestsLimit Int         // Max requests per window
+  windowSeconds Int         @default(60)
+  clients       ApiClient[]
+  createdAt     DateTime    @default(now())
+}
+
+model ApiClient {
+  id           String        @id @default(cuid())
+  name         String
+  keyPrefix    String        // e.g. "rs_live_a1b2c3"
+  keyHash      String        @unique // SHA-256 hash of full API key
+  planId       String
+  plan         ApiPlan       @relation(fields: [planId], references: [id])
+  isActive     Boolean       @default(true)
+  usageMetrics UsageMetric[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([planId])
+}
+
+model UsageMetric {
+  id         String    @id @default(cuid())
+  clientId   String
+  client     ApiClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  endpoint   String
+  method     String
+  statusCode Int
+  allowed    Boolean
+  latencyMs  Int
+  recordedAt DateTime  @default(now())
+
+  @@index([clientId, recordedAt])
+  @@index([recordedAt])
+}
