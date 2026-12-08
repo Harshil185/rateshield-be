@@ -3,6 +3,7 @@ import { buildApp } from './app';
 import { prisma } from './config/prisma';
 import { redis } from './config/redis';
 import { ensureDefaultPlans } from './services/plan.service';
+import { startMeteringFlusher } from './services/metering.service';
 
 const PORT = Number(process.env.PORT) || 4003;
 
@@ -16,7 +17,10 @@ async function start() {
     await ensureDefaultPlans();
     app.log.info('Default rate-limit plans verified (FREE, PRO, ENTERPRISE)');
 
+    const stopFlusher = startMeteringFlusher(app.log);
+
     const shutdown = async () => {
+      await stopFlusher();
       await app.close();
       await prisma.$disconnect();
       redis.disconnect();
