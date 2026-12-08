@@ -6,6 +6,7 @@ import swaggerUi from '@fastify/swagger-ui';
 import { prisma } from './config/prisma';
 import { redis } from './config/redis';
 import { adminRoutes } from './routes/admin.routes';
+import { gatewayRoutes } from './routes/gateway.routes';
 
 export async function buildApp(): Promise<FastifyInstance> {
   const isDev = process.env.NODE_ENV !== 'production';
@@ -77,6 +78,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   });
 
   await app.register(adminRoutes);
+  await app.register(gatewayRoutes);
 
   return app;
 }
