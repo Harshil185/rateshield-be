@@ -1,12 +1,19 @@
-import { describe, it } from 'node:test';
+import { after, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'crypto';
+import { prisma } from '../config/prisma';
+import { redis } from '../config/redis';
 
 // Prevent config/redis.ts from throwing when running unit tests in CI
 process.env.REDIS_URL = process.env.REDIS_URL || 'redis://localhost:6379';
 process.env.DATABASE_URL = process.env.DATABASE_URL || 'postgresql://localhost:5432/test';
 
 import { hashApiKey } from './client.service';
+
+after(async () => {
+  redis.disconnect();
+  await prisma.$disconnect();
+});
 
 describe('RateShield API Key Hashing & Format', () => {
   it('produces deterministic SHA-256 hashes and trims accidental whitespace', () => {
