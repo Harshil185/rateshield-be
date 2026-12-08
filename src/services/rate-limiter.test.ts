@@ -1,14 +1,28 @@
-import { after, describe, it } from 'node:test';
+import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'crypto';
-import { prisma } from '../config/prisma';
-import { redis } from '../config/redis';
 
-// Prevent config/redis.ts from throwing when running unit tests in CI
-process.env.REDIS_URL = process.env.REDIS_URL || 'redis://localhost:6379';
-process.env.DATABASE_URL = process.env.DATABASE_URL || 'postgresql://localhost:5432/test';
+type ClientService = typeof import('./client.service');
+type PrismaConfig = typeof import('../config/prisma');
+type RedisConfig = typeof import('../config/redis');
 
-import { hashApiKey } from './client.service';
+let hashApiKey: ClientService['hashApiKey'];
+let prisma: PrismaConfig['prisma'];
+let redis: RedisConfig['redis'];
+
+before(async () => {
+  process.env.REDIS_URL = process.env.REDIS_URL || 'redis://localhost:6379';
+  process.env.DATABASE_URL = process.env.DATABASE_URL || 'postgresql://localhost:5432/test';
+
+  const [clientService, prismaConfig, redisConfig] = await Promise.all([
+    import('./client.service'),
+    import('../config/prisma'),
+    import('../config/redis'),
+  ]);
+  hashApiKey = clientService.hashApiKey;
+  prisma = prismaConfig.prisma;
+  redis = redisConfig.redis;
+});
 
 after(async () => {
   redis.disconnect();
