@@ -20,5 +20,6 @@ COPY prisma ./prisma
 RUN npm ci --omit=dev
 COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=builder /app/dist ./dist
+COPY public ./public
 EXPOSE 4003
 CMD ["sh", "-c", "npx prisma migrate deploy && node dist/server.js"]
