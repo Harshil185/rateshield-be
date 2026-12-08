@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { buildApp } from './app';
 import { prisma } from './config/prisma';
 import { redis } from './config/redis';
+import { ensureDefaultPlans } from './services/plan.service';
 
 const PORT = Number(process.env.PORT) || 4003;
 
@@ -11,6 +12,9 @@ async function start() {
     await prisma.$connect();
     await redis.ping();
     app.log.info('Connected to Neon PostgreSQL and Upstash Redis');
+
+    await ensureDefaultPlans();
+    app.log.info('Default rate-limit plans verified (FREE, PRO, ENTERPRISE)');
 
     const shutdown = async () => {
       await app.close();
